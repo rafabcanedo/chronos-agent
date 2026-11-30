@@ -1,13 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { MoonIcon, SunIcon } from 'lucide-react'
-import { GITHUB_USERNAME } from '@/contants'
 import { useTheme } from '@/hooks/useTheme'
+import { useUser } from '@/hooks/useUser'
+import { updateUser } from '@/services/user'
 import { Navbar } from '@/components/dashboard/navbar'
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { TextInput } from '@/components/form/text-input'
+import { PasswordInput } from '@/components/form/password-input'
+import { TOKEN_STORAGE_KEY } from '@/contants'
+
+const schema = z.object({
+  username: z.string().min(1, 'Username required'),
+  email: z.string().email('Invalid email'),
+  password: z.string().optional(),
+})
+
+type ProfileFormData = z.infer<typeof schema>
 
 function getInitials(username: string): string {
   return username.slice(0, 2).toUpperCase()
@@ -15,7 +29,33 @@ function getInitials(username: string): string {
 
 export default function Profile() {
   const { theme, toggleTheme } = useTheme()
+  const { user, clearUser } = useUser()
+  const queryClient = useQueryClient()
   const [deleteOpen, setDeleteOpen] = useState(false)
+
+  const methods = useForm<ProfileFormData>({
+    resolver: zodResolver(schema),
+  })
+
+  const { handleSubmit, reset, formState: { isDirty } } = methods
+
+  useEffect(() => {
+    if (user) {
+      reset({ username: user.username, email: user.email, password: '' })
+    }
+  }, [user, reset])
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data: ProfileFormData) => updateUser({
+      username: data.username,
+      email: data.email,
+      password: data.password || undefined,
+    }),
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['user'], updatedUser)
+      reset({ username: updatedUser.username, email: updatedUser.email, password: '' })
+    },
+  })
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -28,33 +68,30 @@ export default function Profile() {
 
           <div className="flex flex-col gap-6">
             <Avatar className="size-36">
-              <AvatarImage src={`https://github.com/${GITHUB_USERNAME}.png`} alt={GITHUB_USERNAME} />
-              <AvatarFallback className="text-2xl">{getInitials(GITHUB_USERNAME)}</AvatarFallback>
+              <AvatarImage src={`https://github.com/${user?.username}.png`} alt={user?.username} />
+              <AvatarFallback className="text-2xl">
+                {user ? getInitials(user.username) : '...'}
+              </AvatarFallback>
             </Avatar>
 
-            <div className="flex flex-col gap-4 max-w-sm">
-              <h2 className="text-sm font-semibold">Profile details</h2>
+            <FormProvider {...methods}>
+              <form onSubmit={handleSubmit((data) => mutate(data))} className="flex flex-col gap-4 max-w-sm">
+                <h2 className="text-sm font-semibold">Profile details</h2>
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" defaultValue={GITHUB_USERNAME} />
-              </div>
+                <TextInput name="username" title="Username" label="Your username" />
+                <TextInput name="email" title="Email" label="Your email" type="email" />
+                <PasswordInput name="password" title="New password" label="Leave blank to keep current" />
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" defaultValue="rafa@email.com" />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" />
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <Button>Save</Button>
-              <Button variant="destructive" onClick={() => setDeleteOpen(true)}>Delete</Button>
-            </div>
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={isPending || !isDirty}>
+                    {isPending ? 'Saving...' : 'Save'}
+                  </Button>
+                  <Button type="button" variant="destructive" onClick={() => setDeleteOpen(true)}>
+                    Delete
+                  </Button>
+                </div>
+              </form>
+            </FormProvider>
           </div>
 
           <div className="flex flex-col gap-4">
@@ -76,7 +113,15 @@ export default function Profile() {
 
         </div>
       </main>
-    <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
+
+      <DeleteAccountDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onConfirm={() => {
+          localStorage.removeItem(TOKEN_STORAGE_KEY)
+          clearUser()
+        }}
+      />
     </div>
   )
 }

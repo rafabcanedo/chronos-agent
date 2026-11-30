@@ -97,6 +97,19 @@ export interface TransactionFormDialogProps {
 export interface DeleteAccountDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onConfirm: () => void
+}
+
+export interface UpdateUserFields {
+  username?: string
+  email?: string
+  password?: string
+}
+
+export interface UserContextValue {
+  user: User | null
+  isLoading: boolean
+  clearUser: () => void
 }
 
 export type Theme = 'light' | 'dark'

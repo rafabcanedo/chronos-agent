@@ -43,4 +43,13 @@ export const api = {
     const json = await request(path, { method: 'POST', body: JSON.stringify(body) }) as { data: T }
     return json.data
   },
+
+  patch: async <T>(path: string, body: unknown): Promise<T> => {
+    const json = await request(path, { method: 'PATCH', body: JSON.stringify(body) }) as { data: T }
+    return json.data
+  },
+
+  delete: async (path: string): Promise<void> => {
+    await request(path, { method: 'DELETE' })
+  },
 }
