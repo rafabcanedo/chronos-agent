@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { UserContext } from './context'
-import { TOKEN_STORAGE_KEY } from '@/contants'
 import { getUser } from '@/services/user'
 import type { User } from '@/types'
 
@@ -16,7 +15,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         return null
       }
     },
-    enabled: !!localStorage.getItem(TOKEN_STORAGE_KEY),
     staleTime: Infinity,
     retry: false,
   })

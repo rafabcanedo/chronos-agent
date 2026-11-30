@@ -1,5 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useDeleteUser } from '@/hooks/useDeleteUser'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,19 +9,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { deleteUser } from '@/services/user'
 import type { DeleteAccountDialogProps } from '@/types'
 
-export function DeleteAccountDialog({ open, onOpenChange, onConfirm }: DeleteAccountDialogProps) {
-  const navigate = useNavigate()
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: deleteUser,
-    onSuccess: () => {
-      onConfirm()
-      navigate('/signin')
-    },
-  })
+export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogProps) {
+  const { deleteUser, isPending } = useDeleteUser()
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -37,7 +27,7 @@ export function DeleteAccountDialog({ open, onOpenChange, onConfirm }: DeleteAcc
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            onClick={() => mutate()}
+            onClick={() => deleteUser()}
             disabled={isPending}
           >
             {isPending ? 'Deleting...' : 'Delete'}

@@ -97,7 +97,6 @@ export interface TransactionFormDialogProps {
 export interface DeleteAccountDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onConfirm: () => void
 }
 
 export interface UpdateUserFields {

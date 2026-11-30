@@ -1,44 +1,24 @@
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
 import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { login } from '@/services/auth'
-import { TOKEN_STORAGE_KEY } from '@/contants'
+import { useSignIn } from '@/hooks/useSignIn'
+import { signInSchema, type SignInFormData } from '@/schemas/sign-in'
 import { TextInput } from '@/components/form/text-input'
 import { PasswordInput } from '@/components/form/password-input'
 import { Button } from '@/components/ui/button'
 
-const schema = z.object({
-  username: z.string().min(1, 'Username required'),
-  password: z.string().min(1, 'Password required'),
-})
-
-type SignInFormData = z.infer<typeof schema>
-
 export function SignInForm() {
-  const navigate = useNavigate()
   const methods = useForm<SignInFormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(signInSchema),
   })
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: login,
-    onSuccess: ({ token }) => {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token)
-      navigate('/dashboard')
-    },
-    onError: (error) => {
-      methods.setError('root', { message: error.message })
-    },
+  const { signIn, isPending } = useSignIn((message) => {
+    methods.setError('root', { message })
   })
-
-  const onSubmit = (data: SignInFormData) => mutate(data)
 
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(onSubmit)}
+        onSubmit={methods.handleSubmit((data) => signIn(data))}
         className="flex flex-col gap-4 w-full"
       >
         <div className="flex flex-col gap-1 mb-2">
