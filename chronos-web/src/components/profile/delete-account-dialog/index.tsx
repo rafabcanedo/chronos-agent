@@ -1,3 +1,4 @@
+import { useDeleteUser } from '@/hooks/useDeleteUser'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +12,8 @@ import {
 import type { DeleteAccountDialogProps } from '@/types'
 
 export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogProps) {
+  const { deleteUser, isPending } = useDeleteUser()
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -22,8 +25,12 @@ export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogP
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-            Delete
+          <AlertDialogAction
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            onClick={() => deleteUser()}
+            disabled={isPending}
+          >
+            {isPending ? 'Deleting...' : 'Delete'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

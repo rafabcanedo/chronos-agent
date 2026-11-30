@@ -1,7 +1,6 @@
-import { createContext, useState, useEffect } from 'react'
-import type { Theme, ThemeContextValue } from '@/types'
-
-export const ThemeContext = createContext<ThemeContextValue | null>(null)
+import { useState, useEffect } from 'react'
+import { ThemeContext } from './context'
+import type { Theme } from '@/types'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(

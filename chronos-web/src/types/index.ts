@@ -99,6 +99,18 @@ export interface DeleteAccountDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
+export interface UpdateUserFields {
+  username?: string
+  email?: string
+  password?: string
+}
+
+export interface UserContextValue {
+  user: User | null
+  isLoading: boolean
+  clearUser: () => void
+}
+
 export type Theme = 'light' | 'dark'
 
 export interface ThemeContextValue {
