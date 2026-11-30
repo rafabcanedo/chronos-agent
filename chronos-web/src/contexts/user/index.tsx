@@ -1,10 +1,8 @@
-import { createContext } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { UserContext } from './context'
 import { TOKEN_STORAGE_KEY } from '@/contants'
 import { getUser } from '@/services/user'
-import type { User, UserContextValue } from '@/types'
-
-export const UserContext = createContext<UserContextValue | null>(null)
+import type { User } from '@/types'
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient()

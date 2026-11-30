@@ -1,5 +1,5 @@
 import { use } from 'react'
-import { UserContext } from '@/contexts/user'
+import { UserContext } from '@/contexts/user/context'
 
 export function useUser() {
   const context = use(UserContext)
