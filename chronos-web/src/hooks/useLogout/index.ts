@@ -10,7 +10,7 @@ export function useLogout() {
 
   const mutation = useMutation({
     mutationFn: logout,
-    onSuccess: () => {
+    onSettled: () => {
       localStorage.removeItem(TOKEN_STORAGE_KEY)
       clearUser()
       navigate('/signin')
