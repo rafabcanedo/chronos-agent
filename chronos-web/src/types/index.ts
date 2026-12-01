@@ -196,6 +196,11 @@ export interface MonthSelectorProps {
   onChange: (value: string) => void
 }
 
+export interface SkeletonTableProps {
+  columns: number
+  rows?: number
+}
+
 export interface RecurringStatsProps {
   bills: RecurringBill[]
 }
