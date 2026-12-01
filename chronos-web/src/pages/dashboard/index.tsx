@@ -6,6 +6,8 @@ import { Navbar } from '@/components/dashboard/navbar'
 import { StatusBar } from '@/components/dashboard/status-bar'
 import { BillCard } from '@/components/dashboard/bill-card'
 import { TransactionCard } from '@/components/dashboard/transaction-card'
+import { DashboardCardSkeleton } from '@/components/dashboard/card-skeleton'
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty'
 
 const currentMonth = getCurrentMonth()
 
@@ -26,14 +28,22 @@ export default function Dashboard() {
               See all
             </Link>
           </div>
-          <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
-            {billsLoading
-              ? Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} className="h-20 rounded-lg bg-muted animate-pulse" />
-                ))
-              : bills.map(bill => <BillCard key={bill.id} bill={bill} />)
-            }
-          </div>
+          {billsLoading ? (
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
+              {Array.from({ length: 6 }).map((_, i) => <DashboardCardSkeleton key={i} />)}
+            </div>
+          ) : bills.length === 0 ? (
+            <Empty className="min-h-[10rem]">
+              <EmptyHeader>
+                <EmptyTitle>No recurring bills yet</EmptyTitle>
+                <EmptyDescription>Your bills will appear here once added.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
+              {bills.map(bill => <BillCard key={bill.id} bill={bill} />)}
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-3 border rounded-lg p-4">
@@ -43,14 +53,22 @@ export default function Dashboard() {
               See all
             </Link>
           </div>
-          <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
-            {transactionsLoading
-              ? Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} className="h-20 rounded-lg bg-muted animate-pulse" />
-                ))
-              : transactions.map(transaction => <TransactionCard key={transaction.id} transaction={transaction} />)
-            }
-          </div>
+          {transactionsLoading ? (
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
+              {Array.from({ length: 6 }).map((_, i) => <DashboardCardSkeleton key={i} />)}
+            </div>
+          ) : transactions.length === 0 ? (
+            <Empty className="min-h-[10rem]">
+              <EmptyHeader>
+                <EmptyTitle>No transactions yet</EmptyTitle>
+                <EmptyDescription>Your transactions will appear here once added.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[calc((100%-2*12px)/3)] overflow-x-auto gap-3 pb-1">
+              {transactions.map(transaction => <TransactionCard key={transaction.id} transaction={transaction} />)}
+            </div>
+          )}
         </section>
       </main>
     </div>
