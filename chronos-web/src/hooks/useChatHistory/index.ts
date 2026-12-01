@@ -3,15 +3,15 @@ import { CHAT_STORAGE_KEY } from '@/contants'
 import type { ChatMessage } from '@/types'
 
 export function useChatHistory() {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-
-  useEffect(() => {
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const saved = sessionStorage.getItem(CHAT_STORAGE_KEY)
-    if (!saved) return
+    if (!saved) return []
     try {
-      setMessages(JSON.parse(saved))
-    } catch {}
-  }, [])
+      return JSON.parse(saved)
+    } catch {
+      return []
+    }
+  })
 
   useEffect(() => {
     sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages))
