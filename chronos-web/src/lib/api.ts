@@ -35,6 +35,7 @@ async function request(path: string, options: RequestInit = {}): Promise<unknown
 
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
