@@ -13,9 +13,9 @@ import { CategoryFilter } from '@/components/transactions/category-filter'
 import { ActiveFilter } from '@/components/recurring/active-filter'
 import { ActiveBadge } from '@/components/recurring/active-badge'
 import { BillDetail } from '@/components/recurring/bill-detail'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { TableEmptyState } from '@/components/chronos/table-empty-state'
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty'
 import type { RecurringBill } from '@/types'
 
 export default function Recurring() {
@@ -63,16 +63,7 @@ export default function Recurring() {
                 {isLoading ? (
                   <SkeletonTable columns={5} />
                 ) : bills.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-8">
-                      <Empty>
-                        <EmptyHeader>
-                          <EmptyTitle>No recurring bills yet</EmptyTitle>
-                          <EmptyDescription>Add your first bill to get started.</EmptyDescription>
-                        </EmptyHeader>
-                      </Empty>
-                    </TableCell>
-                  </TableRow>
+                  <TableEmptyState colSpan={5} title="No recurring bills yet" description="Add your first bill to get started." />
                 ) : bills.map(bill => (
                   <TableRow
                     key={bill.id}

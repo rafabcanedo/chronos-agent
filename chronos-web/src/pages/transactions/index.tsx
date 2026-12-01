@@ -13,9 +13,9 @@ import { StatusFilter } from '@/components/transactions/status-filter'
 import { CategoryFilter } from '@/components/transactions/category-filter'
 import { StatusBadge } from '@/components/transactions/status-badge'
 import { TransactionDetail } from '@/components/transactions/transaction-detail'
+import { TableEmptyState } from '@/components/chronos/table-empty-state'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty'
 import type { Transaction } from '@/types'
 
 export default function Transactions() {
@@ -64,16 +64,7 @@ export default function Transactions() {
                 {isLoading ? (
                   <SkeletonTable columns={5} />
                 ) : transactions.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-8">
-                      <Empty>
-                        <EmptyHeader>
-                          <EmptyTitle>No transactions yet</EmptyTitle>
-                          <EmptyDescription>Add your first transaction to get started.</EmptyDescription>
-                        </EmptyHeader>
-                      </Empty>
-                    </TableCell>
-                  </TableRow>
+                  <TableEmptyState colSpan={5} title="No transactions yet" description="Add your first transaction to get started." />
                 ) : transactions.map(transaction => (
                   <TableRow
                     key={transaction.id}

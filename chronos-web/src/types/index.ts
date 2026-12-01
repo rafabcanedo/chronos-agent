@@ -201,6 +201,12 @@ export interface SkeletonTableProps {
   rows?: number
 }
 
+export interface TableEmptyStateProps {
+  colSpan: number
+  title: string
+  description: string
+}
+
 export interface RecurringStatsProps {
   bills: RecurringBill[]
 }
