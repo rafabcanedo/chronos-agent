@@ -20,7 +20,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   })
 
   function clearUser() {
-    queryClient.removeQueries({ queryKey: ['user'] })
+    queryClient.setQueryData(['user'], null)
   }
 
   return (

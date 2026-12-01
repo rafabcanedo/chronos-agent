@@ -34,7 +34,7 @@ export function SignInForm() {
         )}
 
         <Button type="submit" className="w-full mt-2" disabled={isPending}>
-          {isPending ? 'Signing in...' : 'Login'}
+          {isPending ? 'Loading...' : 'Login'}
         </Button>
       </form>
     </FormProvider>
