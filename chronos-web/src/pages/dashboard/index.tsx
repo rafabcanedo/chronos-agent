@@ -12,7 +12,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 const currentMonth = getCurrentMonth()
 
 export default function Dashboard() {
-  const { bills, isLoading: billsLoading }               = useRecurringBills({ page_size: 6 })
+  const { bills, isLoading: billsLoading } = useRecurringBills({ page_size: 6 })
   const { transactions, isLoading: transactionsLoading } = useTransactions({ month: currentMonth, page_size: 6 })
 
   return (
@@ -33,7 +33,7 @@ export default function Dashboard() {
               {Array.from({ length: 6 }).map((_, i) => <DashboardCardSkeleton key={i} />)}
             </div>
           ) : bills.length === 0 ? (
-            <Empty className="min-h-[10rem]">
+            <Empty className="min-h-40">
               <EmptyHeader>
                 <EmptyTitle>No recurring bills yet</EmptyTitle>
                 <EmptyDescription>Your bills will appear here once added.</EmptyDescription>
@@ -58,7 +58,7 @@ export default function Dashboard() {
               {Array.from({ length: 6 }).map((_, i) => <DashboardCardSkeleton key={i} />)}
             </div>
           ) : transactions.length === 0 ? (
-            <Empty className="min-h-[10rem]">
+            <Empty className="min-h-40">
               <EmptyHeader>
                 <EmptyTitle>No transactions yet</EmptyTitle>
                 <EmptyDescription>Your transactions will appear here once added.</EmptyDescription>
