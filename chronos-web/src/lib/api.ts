@@ -42,7 +42,7 @@ async function request(path: string, options: RequestInit = {}): Promise<unknown
     },
   })
 
-  if (response.status === 401 && path !== '/api/auth/refresh') {
+  if (response.status === 401 && path !== '/api/auth/refresh' && getToken()) {
     if (!isRefreshing) {
       isRefreshing = true
       try {
