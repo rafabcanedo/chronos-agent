@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CATEGORY_LABELS } from '@/contants'
-import { useUpdateRecurringBill } from '@/hooks/useRecurringBills'
+import { useCreateRecurringBill, useUpdateRecurringBill } from '@/hooks/useRecurringBills'
 import { Button } from '@/components/ui/button'
 import { TextInput } from '@/components/form/text-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -19,37 +20,49 @@ const schema = z.object({
 type BillFormData = z.output<typeof schema>
 type BillFormInput = z.input<typeof schema>
 
+const emptyValues: BillFormInput = {
+  name: '',
+  default_amount: '',
+  billing_day: '',
+  category: '',
+}
+
 export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps) {
   const isEditing = !!bill
-  const { updateBill, isPending } = useUpdateRecurringBill()
+  const { createBill, isPending: isCreating } = useCreateRecurringBill()
+  const { updateBill, isPending: isUpdating } = useUpdateRecurringBill()
+  const isPending = isCreating || isUpdating
 
   const methods = useForm<BillFormInput, unknown, BillFormData>({
     resolver: zodResolver(schema),
-    defaultValues: isEditing
-      ? {
-          name: bill.name,
-          default_amount: String(bill.default_amount),
-          billing_day: String(bill.billing_day),
-          category: bill.category,
-        }
-      : { name: '', default_amount: '', billing_day: '', category: '' },
+    defaultValues: emptyValues,
   })
+
+  useEffect(() => {
+    if (!open) return
+    methods.reset(
+      bill
+        ? {
+            name: bill.name,
+            default_amount: String(bill.default_amount),
+            billing_day: String(bill.billing_day),
+            category: bill.category,
+          }
+        : emptyValues
+    )
+  }, [open, bill?.id])
 
   const onSubmit = (data: BillFormData) => {
     if (isEditing) {
       updateBill(
         { id: bill.id, fields: data },
-        {
-          onSuccess: () => {
-            methods.reset()
-            onOpenChange(false)
-          },
-        }
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
       )
     } else {
-      console.log(data)
-      methods.reset()
-      onOpenChange(false)
+      createBill(
+        data,
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
+      )
     }
   }
 

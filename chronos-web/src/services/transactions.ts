@@ -1,5 +1,5 @@
 import { api } from '@/lib/api'
-import type { GetTransactionsParams, PaginatedResponse, Transaction, TransactionsSummary, UpdateTransactionFields } from '@/types'
+import type { CreateTransactionFields, GetTransactionsParams, PaginatedResponse, Transaction, TransactionsSummary, UpdateTransactionFields } from '@/types'
 
 export function getTransactions(params: GetTransactionsParams = {}): Promise<PaginatedResponse<Transaction>> {
   const queryParams = new URLSearchParams()
@@ -25,6 +25,14 @@ export function getTransactionsSummary(month?: string): Promise<TransactionsSumm
   return api.get<TransactionsSummary>(`/api/transactions/summary${queryString}`)
 }
 
+export function createTransaction(fields: CreateTransactionFields): Promise<Transaction> {
+  return api.post<Transaction>('/api/transactions', fields)
+}
+
 export function updateTransaction(id: string, fields: UpdateTransactionFields): Promise<Transaction> {
   return api.patch<Transaction>(`/api/transactions/${id}`, fields)
+}
+
+export function deleteTransaction(id: string): Promise<void> {
+  return api.delete(`/api/transactions/${id}`)
 }

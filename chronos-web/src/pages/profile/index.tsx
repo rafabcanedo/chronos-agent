@@ -8,7 +8,6 @@ import { useUpdateUser } from '@/hooks/useUpdateUser'
 import { useLogout } from '@/hooks/useLogout'
 import { profileSchema, type ProfileFormData } from '@/schemas/profile'
 import { getInitials } from '@/lib/string'
-import { Navbar } from '@/components/dashboard/navbar'
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -35,10 +34,7 @@ export default function Profile() {
   const { logout, isPending: isLoggingOut } = useLogout()
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-
-      <main className="flex-1 flex flex-col gap-6 p-6">
+    <main className="flex-1 flex flex-col gap-6 p-6">
         <h1 className="text-xl font-heading font-semibold">Profile</h1>
 
         <div className="grid grid-cols-2 gap-8">
@@ -97,9 +93,7 @@ export default function Profile() {
             </div>
           </div>
         </div>
-      </main>
-
       <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
-    </div>
+    </main>
   )
 }

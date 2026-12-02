@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { cn } from 'cn'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { CATEGORY_LABELS } from '@/contants'
-import { useRecurringBills } from '@/hooks/useRecurringBills'
-import { Navbar } from '@/components/dashboard/navbar'
+import { useDeleteRecurringBill, useRecurringBills } from '@/hooks/useRecurringBills'
+import { ConfirmDeleteDialog } from '@/components/chronos/confirm-delete-dialog'
 import { AppPagination } from '@/components/chronos/pagination'
 import { DetailDrawer } from '@/components/chronos/detail-drawer'
 import { SkeletonTable } from '@/components/chronos/skeleton-table'
@@ -15,17 +15,20 @@ import { ActiveFilter } from '@/components/recurring/active-filter'
 import { ActiveBadge } from '@/components/recurring/active-badge'
 import { BillDetail } from '@/components/recurring/bill-detail'
 import { TableEmptyState } from '@/components/chronos/table-empty-state'
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import type { RecurringBill } from '@/types'
 
 export default function Recurring() {
   const [selected, setSelected]           = useState<RecurringBill | null>(null)
   const [editing, setEditing]             = useState<RecurringBill | null>(null)
+  const [deleting, setDeleting]           = useState<RecurringBill | null>(null)
   const [activeFilter, setActiveFilter]   = useState<'true' | 'false' | 'all'>('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [nameSearch, setNameSearch]       = useState('')
   const [page, setPage]                   = useState(1)
+
+  const { deleteBill, isPending: isDeleting } = useDeleteRecurringBill()
 
   const { bills, meta, isLoading } = useRecurringBills({
     active:    activeFilter,
@@ -36,9 +39,7 @@ export default function Recurring() {
   })
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex flex-col gap-4 p-6">
+    <main className="flex-1 flex flex-col gap-4 p-6">
         <h1 className="text-xl font-heading font-semibold">Recurring Bills</h1>
 
         <RecurringStats bills={bills} />
@@ -88,7 +89,7 @@ export default function Recurring() {
                           variant="ghost"
                           size="icon-sm"
                           className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => { e.stopPropagation(); setDeleting(bill) }}
                         >
                           <Trash2Icon className="size-3.5" />
                         </Button>
@@ -116,7 +117,15 @@ export default function Recurring() {
           onOpenChange={(open) => !open && setEditing(null)}
           bill={editing ?? undefined}
         />
-      </main>
-    </div>
+
+        <ConfirmDeleteDialog
+          open={!!deleting}
+          onOpenChange={(open) => !open && setDeleting(null)}
+          title="Delete bill"
+          description="This action cannot be undone."
+          onConfirm={() => deleting && deleteBill(deleting.id, { onSuccess: () => setDeleting(null) })}
+          isPending={isDeleting}
+        />
+    </main>
   )
 }

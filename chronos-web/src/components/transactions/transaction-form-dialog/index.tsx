@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CATEGORY_LABELS } from '@/contants'
-import { useUpdateTransaction } from '@/hooks/useTransactions'
+import { useCreateTransaction, useUpdateTransaction } from '@/hooks/useTransactions'
 import { Button } from '@/components/ui/button'
 import { TextInput } from '@/components/form/text-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -14,42 +15,60 @@ const schema = z.object({
   amount: z.string().min(1, 'Amount required').transform(Number).pipe(z.number().min(0.01, 'Must be positive')),
   category: z.string().min(1, 'Category required'),
   status: z.enum(['pending', 'paid']),
+  due_date: z.string().optional(),
 })
 
 type TransactionFormData = z.output<typeof schema>
 type TransactionFormInput = z.input<typeof schema>
 
+const emptyValues: TransactionFormInput = {
+  description: '',
+  amount: '',
+  category: '',
+  status: 'pending',
+  due_date: '',
+}
+
 export function TransactionFormDialog({ open, onOpenChange, transaction }: TransactionFormDialogProps) {
   const isEditing = !!transaction
-  const { updateTransaction, isPending } = useUpdateTransaction()
+  const { createTransaction, isPending: isCreating } = useCreateTransaction()
+  const { updateTransaction, isPending: isUpdating } = useUpdateTransaction()
+  const isPending = isCreating || isUpdating
 
   const methods = useForm<TransactionFormInput, unknown, TransactionFormData>({
     resolver: zodResolver(schema),
-    defaultValues: isEditing
-      ? {
-          description: transaction.description,
-          amount: String(transaction.amount),
-          category: transaction.category,
-          status: transaction.status === 'overdue' ? 'pending' : transaction.status,
-        }
-      : { description: '', amount: '', category: '', status: 'pending' },
+    defaultValues: emptyValues,
   })
 
+  const { reset } = methods
+
+  useEffect(() => {
+    if (!open) return
+    reset(
+      transaction
+        ? {
+            description: transaction.description,
+            amount: String(transaction.amount),
+            category: transaction.category,
+            status: transaction.status === 'overdue' ? 'pending' : transaction.status,
+            due_date: transaction.due_date ?? '',
+          }
+        : emptyValues
+    )
+  }, [open, transaction, reset])
+
   const onSubmit = (data: TransactionFormData) => {
+    const fields = { ...data, due_date: data.due_date || undefined }
     if (isEditing) {
       updateTransaction(
-        { id: transaction.id, fields: data },
-        {
-          onSuccess: () => {
-            methods.reset()
-            onOpenChange(false)
-          },
-        }
+        { id: transaction.id, fields },
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
       )
     } else {
-      console.log(data)
-      methods.reset()
-      onOpenChange(false)
+      createTransaction(
+        fields,
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
+      )
     }
   }
 
@@ -63,6 +82,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction }: Trans
           <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <TextInput name="description" title="Description" label="Description" />
             <TextInput name="amount" type="number" title="Amount" label="0.00" />
+            <TextInput name="due_date" type="date" title="Due Date" label="Due date" />
             <div className="flex flex-col gap-1">
               <label className="text-xs text-muted-foreground">Category</label>
               <Controller

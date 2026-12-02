@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppProviders } from '@/providers'
 import { PrivateRoute } from '@/components/private-route'
 import { PublicRoute } from '@/components/public-route'
+import { AppLayout } from '@/components/dashboard/app-layout'
 import About from './pages/about'
 import Chat from './pages/chat'
 import Dashboard from './pages/dashboard'
@@ -23,11 +24,13 @@ function App() {
           </Route>
 
           <Route element={<PrivateRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/recurring" element={<Recurring />} />
+              <Route path="/transactions" element={<Transactions />} />
+              <Route path="/profile" element={<Profile />} />
+            </Route>
             <Route path="/chat" element={<Chat />} />
-            <Route path="/recurring" element={<Recurring />} />
-            <Route path="/transactions" element={<Transactions />} />
-            <Route path="/profile" element={<Profile />} />
           </Route>
         </Routes>
       </BrowserRouter>

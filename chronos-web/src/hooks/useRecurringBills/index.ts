@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getRecurringBills, updateRecurringBill } from '@/services/recurring'
-import type { GetRecurringParams, UpdateRecurringFields } from '@/types'
+import { createRecurringBill, deleteRecurringBill, getRecurringBills, updateRecurringBill } from '@/services/recurring'
+import type { CreateRecurringFields, GetRecurringParams, UpdateRecurringFields } from '@/types'
 
 export function useRecurringBills(params: GetRecurringParams = {}) {
   const query = useQuery({
@@ -17,6 +17,17 @@ export function useRecurringBills(params: GetRecurringParams = {}) {
   }
 }
 
+export function useCreateRecurringBill() {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (fields: CreateRecurringFields) => createRecurringBill(fields),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recurring'] })
+    },
+  })
+  return { createBill: mutation.mutate, isPending: mutation.isPending }
+}
+
 export function useUpdateRecurringBill() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -30,4 +41,15 @@ export function useUpdateRecurringBill() {
     updateBill: mutation.mutate,
     isPending: mutation.isPending,
   }
+}
+
+export function useDeleteRecurringBill() {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (id: string) => deleteRecurringBill(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recurring'] })
+    },
+  })
+  return { deleteBill: mutation.mutate, isPending: mutation.isPending }
 }
