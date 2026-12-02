@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getTransactions, getTransactionsSummary, updateTransaction } from '@/services/transactions'
-import type { GetTransactionsParams, UpdateTransactionFields } from '@/types'
+import { createTransaction, deleteTransaction, getTransactions, getTransactionsSummary, updateTransaction } from '@/services/transactions'
+import type { CreateTransactionFields, GetTransactionsParams, UpdateTransactionFields } from '@/types'
 
 export function useTransactions(params: GetTransactionsParams = {}) {
   const query = useQuery({
@@ -30,6 +30,18 @@ export function useTransactionsSummary(month?: string) {
   }
 }
 
+export function useCreateTransaction() {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (fields: CreateTransactionFields) => createTransaction(fields),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] })
+      queryClient.invalidateQueries({ queryKey: ['transactions-summary'] })
+    },
+  })
+  return { createTransaction: mutation.mutate, isPending: mutation.isPending }
+}
+
 export function useUpdateTransaction() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -44,4 +56,16 @@ export function useUpdateTransaction() {
     updateTransaction: mutation.mutate,
     isPending: mutation.isPending,
   }
+}
+
+export function useDeleteTransaction() {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (id: string) => deleteTransaction(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] })
+      queryClient.invalidateQueries({ queryKey: ['transactions-summary'] })
+    },
+  })
+  return { deleteTransaction: mutation.mutate, isPending: mutation.isPending }
 }

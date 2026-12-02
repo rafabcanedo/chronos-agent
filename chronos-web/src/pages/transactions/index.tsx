@@ -3,7 +3,8 @@ import { cn } from 'cn'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { CATEGORY_LABELS } from '@/contants'
 import { getCurrentMonth } from '@/lib/date'
-import { useTransactions } from '@/hooks/useTransactions'
+import { useDeleteTransaction, useTransactions } from '@/hooks/useTransactions'
+import { ConfirmDeleteDialog } from '@/components/chronos/confirm-delete-dialog'
 import { AppPagination } from '@/components/chronos/pagination'
 import { DetailDrawer } from '@/components/chronos/detail-drawer'
 import { SkeletonTable } from '@/components/chronos/skeleton-table'
@@ -21,10 +22,13 @@ import type { Transaction } from '@/types'
 export default function Transactions() {
   const [selected, setSelected]             = useState<Transaction | null>(null)
   const [editing, setEditing]               = useState<Transaction | null>(null)
+  const [deleting, setDeleting]             = useState<Transaction | null>(null)
   const [month, setMonth]                   = useState(getCurrentMonth)
   const [statusFilter, setStatusFilter]     = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [page, setPage]                     = useState(1)
+
+  const { deleteTransaction, isPending: isDeleting } = useDeleteTransaction()
 
   const { transactions, meta, isLoading } = useTransactions({
     month,
@@ -86,7 +90,7 @@ export default function Transactions() {
                           variant="ghost"
                           size="icon-sm"
                           className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => { e.stopPropagation(); setDeleting(transaction) }}
                         >
                           <Trash2Icon className="size-3.5" />
                         </Button>
@@ -113,6 +117,15 @@ export default function Transactions() {
           open={!!editing}
           onOpenChange={(open) => !open && setEditing(null)}
           transaction={editing ?? undefined}
+        />
+
+        <ConfirmDeleteDialog
+          open={!!deleting}
+          onOpenChange={(open) => !open && setDeleting(null)}
+          title="Delete transaction"
+          description="This action cannot be undone."
+          onConfirm={() => deleting && deleteTransaction(deleting.id, { onSuccess: () => setDeleting(null) })}
+          isPending={isDeleting}
         />
 
     </main>

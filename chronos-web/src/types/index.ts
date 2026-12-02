@@ -101,6 +101,22 @@ export interface UpdateTransactionFields {
   paid_at?: string
 }
 
+export interface CreateTransactionFields {
+  description: string
+  amount: number
+  category: string
+  status: string
+  due_date?: string
+  paid_at?: string
+}
+
+export interface CreateRecurringFields {
+  name: string
+  default_amount: number
+  billing_day: number
+  category: string
+}
+
 export interface BillFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -111,6 +127,15 @@ export interface TransactionFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   transaction?: Transaction
+}
+
+export interface ConfirmDeleteDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description: string
+  onConfirm: () => void
+  isPending: boolean
 }
 
 export interface DeleteAccountDialogProps {

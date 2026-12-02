@@ -2,7 +2,7 @@ import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CATEGORY_LABELS } from '@/contants'
-import { useUpdateRecurringBill } from '@/hooks/useRecurringBills'
+import { useCreateRecurringBill, useUpdateRecurringBill } from '@/hooks/useRecurringBills'
 import { Button } from '@/components/ui/button'
 import { TextInput } from '@/components/form/text-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -21,7 +21,9 @@ type BillFormInput = z.input<typeof schema>
 
 export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps) {
   const isEditing = !!bill
-  const { updateBill, isPending } = useUpdateRecurringBill()
+  const { createBill, isPending: isCreating } = useCreateRecurringBill()
+  const { updateBill, isPending: isUpdating } = useUpdateRecurringBill()
+  const isPending = isCreating || isUpdating
 
   const methods = useForm<BillFormInput, unknown, BillFormData>({
     resolver: zodResolver(schema),
@@ -39,17 +41,13 @@ export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps
     if (isEditing) {
       updateBill(
         { id: bill.id, fields: data },
-        {
-          onSuccess: () => {
-            methods.reset()
-            onOpenChange(false)
-          },
-        }
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
       )
     } else {
-      console.log(data)
-      methods.reset()
-      onOpenChange(false)
+      createBill(
+        data,
+        { onSuccess: () => { methods.reset(); onOpenChange(false) } }
+      )
     }
   }
 
