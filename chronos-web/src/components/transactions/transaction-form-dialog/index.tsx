@@ -40,9 +40,11 @@ export function TransactionFormDialog({ open, onOpenChange, transaction }: Trans
     defaultValues: emptyValues,
   })
 
+  const { reset } = methods
+
   useEffect(() => {
     if (!open) return
-    methods.reset(
+    reset(
       transaction
         ? {
             description: transaction.description,
@@ -53,7 +55,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction }: Trans
           }
         : emptyValues
     )
-  }, [open, transaction?.id])
+  }, [open, transaction, reset])
 
   const onSubmit = (data: TransactionFormData) => {
     const fields = { ...data, due_date: data.due_date || undefined }
