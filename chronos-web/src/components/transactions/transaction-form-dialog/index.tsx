@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -20,6 +21,14 @@ const schema = z.object({
 type TransactionFormData = z.output<typeof schema>
 type TransactionFormInput = z.input<typeof schema>
 
+const emptyValues: TransactionFormInput = {
+  description: '',
+  amount: '',
+  category: '',
+  status: 'pending',
+  due_date: '',
+}
+
 export function TransactionFormDialog({ open, onOpenChange, transaction }: TransactionFormDialogProps) {
   const isEditing = !!transaction
   const { createTransaction, isPending: isCreating } = useCreateTransaction()
@@ -28,16 +37,23 @@ export function TransactionFormDialog({ open, onOpenChange, transaction }: Trans
 
   const methods = useForm<TransactionFormInput, unknown, TransactionFormData>({
     resolver: zodResolver(schema),
-    defaultValues: isEditing
-      ? {
-          description: transaction.description,
-          amount: String(transaction.amount),
-          category: transaction.category,
-          status: transaction.status === 'overdue' ? 'pending' : transaction.status,
-          due_date: transaction.due_date ?? '',
-        }
-      : { description: '', amount: '', category: '', status: 'pending', due_date: '' },
+    defaultValues: emptyValues,
   })
+
+  useEffect(() => {
+    if (!open) return
+    methods.reset(
+      transaction
+        ? {
+            description: transaction.description,
+            amount: String(transaction.amount),
+            category: transaction.category,
+            status: transaction.status === 'overdue' ? 'pending' : transaction.status,
+            due_date: transaction.due_date ?? '',
+          }
+        : emptyValues
+    )
+  }, [open, transaction?.id])
 
   const onSubmit = (data: TransactionFormData) => {
     const fields = { ...data, due_date: data.due_date || undefined }

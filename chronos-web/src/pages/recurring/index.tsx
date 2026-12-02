@@ -15,7 +15,7 @@ import { ActiveFilter } from '@/components/recurring/active-filter'
 import { ActiveBadge } from '@/components/recurring/active-badge'
 import { BillDetail } from '@/components/recurring/bill-detail'
 import { TableEmptyState } from '@/components/chronos/table-empty-state'
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import type { RecurringBill } from '@/types'
 

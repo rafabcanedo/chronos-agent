@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -19,6 +20,13 @@ const schema = z.object({
 type BillFormData = z.output<typeof schema>
 type BillFormInput = z.input<typeof schema>
 
+const emptyValues: BillFormInput = {
+  name: '',
+  default_amount: '',
+  billing_day: '',
+  category: '',
+}
+
 export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps) {
   const isEditing = !!bill
   const { createBill, isPending: isCreating } = useCreateRecurringBill()
@@ -27,15 +35,22 @@ export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps
 
   const methods = useForm<BillFormInput, unknown, BillFormData>({
     resolver: zodResolver(schema),
-    defaultValues: isEditing
-      ? {
-          name: bill.name,
-          default_amount: String(bill.default_amount),
-          billing_day: String(bill.billing_day),
-          category: bill.category,
-        }
-      : { name: '', default_amount: '', billing_day: '', category: '' },
+    defaultValues: emptyValues,
   })
+
+  useEffect(() => {
+    if (!open) return
+    methods.reset(
+      bill
+        ? {
+            name: bill.name,
+            default_amount: String(bill.default_amount),
+            billing_day: String(bill.billing_day),
+            category: bill.category,
+          }
+        : emptyValues
+    )
+  }, [open, bill?.id])
 
   const onSubmit = (data: BillFormData) => {
     if (isEditing) {
