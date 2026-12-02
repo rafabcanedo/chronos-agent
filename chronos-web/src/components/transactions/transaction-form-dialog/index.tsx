@@ -2,6 +2,7 @@ import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CATEGORY_LABELS } from '@/contants'
+import { useUpdateTransaction } from '@/hooks/useTransactions'
 import { Button } from '@/components/ui/button'
 import { TextInput } from '@/components/form/text-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -18,23 +19,45 @@ const schema = z.object({
 type TransactionFormData = z.output<typeof schema>
 type TransactionFormInput = z.input<typeof schema>
 
-export function TransactionFormDialog({ open, onOpenChange }: TransactionFormDialogProps) {
+export function TransactionFormDialog({ open, onOpenChange, transaction }: TransactionFormDialogProps) {
+  const isEditing = !!transaction
+  const { updateTransaction, isPending } = useUpdateTransaction()
+
   const methods = useForm<TransactionFormInput, unknown, TransactionFormData>({
     resolver: zodResolver(schema),
-    defaultValues: { description: '', amount: '', category: '', status: 'pending' },
+    defaultValues: isEditing
+      ? {
+          description: transaction.description,
+          amount: String(transaction.amount),
+          category: transaction.category,
+          status: transaction.status === 'overdue' ? 'pending' : transaction.status,
+        }
+      : { description: '', amount: '', category: '', status: 'pending' },
   })
 
   const onSubmit = (data: TransactionFormData) => {
-    console.log(data)
-    methods.reset()
-    onOpenChange(false)
+    if (isEditing) {
+      updateTransaction(
+        { id: transaction.id, fields: data },
+        {
+          onSuccess: () => {
+            methods.reset()
+            onOpenChange(false)
+          },
+        }
+      )
+    } else {
+      console.log(data)
+      methods.reset()
+      onOpenChange(false)
+    }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Transaction</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit Transaction' : 'New Transaction'}</DialogTitle>
         </DialogHeader>
         <FormProvider {...methods}>
           <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -81,7 +104,9 @@ export function TransactionFormDialog({ open, onOpenChange }: TransactionFormDia
               />
             </div>
             <div className="flex flex-col gap-2 mt-2">
-              <Button type="submit" className="w-full">Create</Button>
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isEditing ? 'Save' : 'Create'}
+              </Button>
               <DialogClose render={<Button variant="outline" className="w-full" type="button" />}>
                 Cancel
               </DialogClose>

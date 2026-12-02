@@ -13,6 +13,7 @@ import { StatusFilter } from '@/components/transactions/status-filter'
 import { CategoryFilter } from '@/components/transactions/category-filter'
 import { StatusBadge } from '@/components/transactions/status-badge'
 import { TransactionDetail } from '@/components/transactions/transaction-detail'
+import { TransactionFormDialog } from '@/components/transactions/transaction-form-dialog'
 import { TableEmptyState } from '@/components/chronos/table-empty-state'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ import type { Transaction } from '@/types'
 
 export default function Transactions() {
   const [selected, setSelected]             = useState<Transaction | null>(null)
+  const [editing, setEditing]               = useState<Transaction | null>(null)
   const [month, setMonth]                   = useState(getCurrentMonth)
   const [statusFilter, setStatusFilter]     = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -80,7 +82,7 @@ export default function Transactions() {
                         {transaction.due_date ?? '—'}
                       </span>
                       <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon-sm" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); setEditing(transaction) }}>
                           <PencilIcon className="size-3.5" />
                         </Button>
                         <Button
@@ -109,6 +111,12 @@ export default function Transactions() {
         >
           {selected && <TransactionDetail transaction={selected} />}
         </DetailDrawer>
+
+        <TransactionFormDialog
+          open={!!editing}
+          onOpenChange={(open) => !open && setEditing(null)}
+          transaction={editing ?? undefined}
+        />
 
       </main>
     </div>

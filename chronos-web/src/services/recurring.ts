@@ -1,5 +1,5 @@
 import { api } from '@/lib/api'
-import type { GetRecurringParams, PaginatedResponse, RecurringBill } from '@/types'
+import type { GetRecurringParams, PaginatedResponse, RecurringBill, UpdateRecurringFields } from '@/types'
 
 export function getRecurringBills(params: GetRecurringParams = {}): Promise<PaginatedResponse<RecurringBill>> {
   const queryParams = new URLSearchParams()
@@ -18,4 +18,8 @@ export function getRecurringBills(params: GetRecurringParams = {}): Promise<Pagi
 
   const queryString = queryParams.toString()
   return api.getPaginated<RecurringBill>(`/api/recurring${queryString ? `?${queryString}` : ''}`)
+}
+
+export function updateRecurringBill(id: string, fields: UpdateRecurringFields): Promise<RecurringBill> {
+  return api.patch<RecurringBill>(`/api/recurring/${id}`, fields)
 }

@@ -84,14 +84,33 @@ export interface DetailDrawerProps {
   children: React.ReactNode
 }
 
+export interface UpdateRecurringFields {
+  name?: string
+  default_amount?: number
+  billing_day?: number
+  category?: string
+  active?: boolean
+}
+
+export interface UpdateTransactionFields {
+  description?: string
+  amount?: number
+  category?: string
+  due_date?: string
+  status?: string
+  paid_at?: string
+}
+
 export interface BillFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  bill?: RecurringBill
 }
 
 export interface TransactionFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  transaction?: Transaction
 }
 
 export interface DeleteAccountDialogProps {

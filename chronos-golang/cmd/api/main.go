@@ -88,7 +88,7 @@ func main() {
 
 	mux.Handle("GET /api/recurring",           protected(http.HandlerFunc(recurringHandler.List)))
 	mux.Handle("POST /api/recurring",          protected(http.HandlerFunc(recurringHandler.Create)))
-	mux.Handle("PUT /api/recurring/{id}",      protected(http.HandlerFunc(recurringHandler.Update)))
+	mux.Handle("PATCH /api/recurring/{id}",     protected(http.HandlerFunc(recurringHandler.Update)))
 	mux.Handle("DELETE /api/recurring/{id}",   protected(http.HandlerFunc(recurringHandler.Delete)))
 
 	mux.Handle("POST /api/chat", protected(http.HandlerFunc(chatHandler.Handle)))

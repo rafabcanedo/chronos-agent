@@ -2,6 +2,7 @@ import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CATEGORY_LABELS } from '@/contants'
+import { useUpdateRecurringBill } from '@/hooks/useRecurringBills'
 import { Button } from '@/components/ui/button'
 import { TextInput } from '@/components/form/text-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -18,23 +19,45 @@ const schema = z.object({
 type BillFormData = z.output<typeof schema>
 type BillFormInput = z.input<typeof schema>
 
-export function BillFormDialog({ open, onOpenChange }: BillFormDialogProps) {
+export function BillFormDialog({ open, onOpenChange, bill }: BillFormDialogProps) {
+  const isEditing = !!bill
+  const { updateBill, isPending } = useUpdateRecurringBill()
+
   const methods = useForm<BillFormInput, unknown, BillFormData>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', default_amount: '', billing_day: '', category: '' },
+    defaultValues: isEditing
+      ? {
+          name: bill.name,
+          default_amount: String(bill.default_amount),
+          billing_day: String(bill.billing_day),
+          category: bill.category,
+        }
+      : { name: '', default_amount: '', billing_day: '', category: '' },
   })
 
   const onSubmit = (data: BillFormData) => {
-    console.log(data)
-    methods.reset()
-    onOpenChange(false)
+    if (isEditing) {
+      updateBill(
+        { id: bill.id, fields: data },
+        {
+          onSuccess: () => {
+            methods.reset()
+            onOpenChange(false)
+          },
+        }
+      )
+    } else {
+      console.log(data)
+      methods.reset()
+      onOpenChange(false)
+    }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Bill</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit Bill' : 'New Bill'}</DialogTitle>
         </DialogHeader>
         <FormProvider {...methods}>
           <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -64,7 +87,9 @@ export function BillFormDialog({ open, onOpenChange }: BillFormDialogProps) {
               </p>
             </div>
             <div className="flex flex-col gap-2 mt-2">
-              <Button type="submit" className="w-full">Create</Button>
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isEditing ? 'Save' : 'Create'}
+              </Button>
               <DialogClose render={<Button variant="outline" className="w-full" type="button" />}>
                 Cancel
               </DialogClose>

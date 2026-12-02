@@ -9,6 +9,7 @@ import { DetailDrawer } from '@/components/chronos/detail-drawer'
 import { SkeletonTable } from '@/components/chronos/skeleton-table'
 import { RecurringStats } from '@/components/recurring/recurring-stats'
 import { BillSearch } from '@/components/recurring/bill-search'
+import { BillFormDialog } from '@/components/recurring/bill-form-dialog'
 import { CategoryFilter } from '@/components/transactions/category-filter'
 import { ActiveFilter } from '@/components/recurring/active-filter'
 import { ActiveBadge } from '@/components/recurring/active-badge'
@@ -20,6 +21,7 @@ import type { RecurringBill } from '@/types'
 
 export default function Recurring() {
   const [selected, setSelected]           = useState<RecurringBill | null>(null)
+  const [editing, setEditing]             = useState<RecurringBill | null>(null)
   const [activeFilter, setActiveFilter]   = useState<'true' | 'false' | 'all'>('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [nameSearch, setNameSearch]       = useState('')
@@ -79,7 +81,7 @@ export default function Recurring() {
                         <ActiveBadge active={bill.active} />
                       </span>
                       <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon-sm" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); setEditing(bill) }}>
                           <PencilIcon className="size-3.5" />
                         </Button>
                         <Button
@@ -108,6 +110,12 @@ export default function Recurring() {
         >
           {selected && <BillDetail bill={selected} />}
         </DetailDrawer>
+
+        <BillFormDialog
+          open={!!editing}
+          onOpenChange={(open) => !open && setEditing(null)}
+          bill={editing ?? undefined}
+        />
       </main>
     </div>
   )
