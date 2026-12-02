@@ -4,7 +4,6 @@ import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { CATEGORY_LABELS } from '@/contants'
 import { getCurrentMonth } from '@/lib/date'
 import { useTransactions } from '@/hooks/useTransactions'
-import { Navbar } from '@/components/dashboard/navbar'
 import { AppPagination } from '@/components/chronos/pagination'
 import { DetailDrawer } from '@/components/chronos/detail-drawer'
 import { SkeletonTable } from '@/components/chronos/skeleton-table'
@@ -36,9 +35,7 @@ export default function Transactions() {
   })
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex flex-col gap-4 p-6">
+    <main className="flex-1 flex flex-col gap-4 p-6">
 
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-heading font-semibold">Transactions</h1>
@@ -118,7 +115,6 @@ export default function Transactions() {
           transaction={editing ?? undefined}
         />
 
-      </main>
-    </div>
+    </main>
   )
 }

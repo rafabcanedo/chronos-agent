@@ -3,7 +3,6 @@ import { cn } from 'cn'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { CATEGORY_LABELS } from '@/contants'
 import { useRecurringBills } from '@/hooks/useRecurringBills'
-import { Navbar } from '@/components/dashboard/navbar'
 import { AppPagination } from '@/components/chronos/pagination'
 import { DetailDrawer } from '@/components/chronos/detail-drawer'
 import { SkeletonTable } from '@/components/chronos/skeleton-table'
@@ -36,9 +35,7 @@ export default function Recurring() {
   })
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex flex-col gap-4 p-6">
+    <main className="flex-1 flex flex-col gap-4 p-6">
         <h1 className="text-xl font-heading font-semibold">Recurring Bills</h1>
 
         <RecurringStats bills={bills} />
@@ -116,7 +113,6 @@ export default function Recurring() {
           onOpenChange={(open) => !open && setEditing(null)}
           bill={editing ?? undefined}
         />
-      </main>
-    </div>
+    </main>
   )
 }
