@@ -21,7 +21,7 @@ export function ConfirmDeleteDialog({ open, onOpenChange, title, description, on
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className="bg-red-400 text-white hover:bg-red-400/90"
             onClick={onConfirm}
             disabled={isPending}
           >
